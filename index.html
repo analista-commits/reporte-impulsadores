@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<title>Reporte impulsadores · Andes Gourmet</title>
+<link rel="icon" href="img/logo.jpg">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbw035R2jIok47ImcpJJzdaVh-Z9_oP1vw6Ol5NXA82IlcVL41B3ekjyxbqQ8vapV-7U/exec";
+window.IMG = { fondo: "img/fondo.jpg", banner: "img/banner.jpg" };</script>
+<script>window.MODO_PRUEBA = (new URLSearchParams(location.search).get('prueba') === '1');</script>
+<style>
+  /* Medidas y colores copiados del Jotform "Reporte impulsadores" */
+  :root{
+    --tarjeta: rgba(55,15,1,.8);       /* recuadro café translúcido */
+    --cafe: rgb(107,27,0);             /* texto de los campos */
+    --cafe70: rgba(107,27,0,.7);       /* bordes y "Seleccione" */
+    --boton: rgb(115,48,0);            /* botón Enviar */
+    --rojo: rgb(220,38,38);            /* asterisco obligatorio */
+    --azul: #2b3770;                   /* botón Add New */
+    --sub: #8f8fb8;                    /* títulos Producto / Cantidad */
+  }
+  *{box-sizing:border-box}
+  html{min-height:100%;background:rgba(226,125,94,.97) 50% 0 / cover no-repeat fixed}
+  body{margin:0;font-family:Inter,sans-serif;font-size:16px;color:#fff;padding:40px 12px 60px}
+  .contenedor{max-width:752px;margin:0 auto}
+  .portada{display:block;width:100%;height:180px;object-fit:cover;object-position:center;border-radius:4px 4px 0 0;background:#7a1c12}
+  .form-all{background:var(--tarjeta);border-radius:4px;margin-top:32px;padding:20px 14px 40px}
+  .linea{padding:12px 10px;margin:28px 4px 12px}
+  .linea:first-child{margin-top:8px}
+  label.titulo{display:block;font-weight:500;font-size:16px;margin-bottom:14px}
+  .req{color:var(--rojo);margin-left:4px}
+  select,input{
+    font-family:inherit;font-size:16px;height:40px;width:310px;max-width:100%;
+    background:#fff;color:var(--cafe);border:.8px solid var(--cafe70);border-radius:4px;padding:0 10px;
+  }
+  select{color:var(--cafe70);padding-right:30px}
+  select.lleno{color:var(--cafe)}
+  input::placeholder{color:var(--cafe70)}
+  select:focus,input:focus{outline:none;box-shadow:0 0 0 3px rgba(115,48,0,.35)}
+  /* Tabla de productos (igual a la lista configurable de Jotform) */
+  .cab,.fila{display:grid;grid-template-columns:1fr 1fr 28px;gap:10px}
+  .cab{font-size:16px;color:var(--sub);margin-bottom:8px}
+  .fila{margin-bottom:10px;align-items:center}
+  .fila select,.fila input{width:100%;color:var(--cafe)}
+  .fila .quitar{background:none;border:0;color:#fff;opacity:.6;font-size:22px;cursor:pointer;padding:0}
+  .fila .quitar:hover{opacity:1}
+  #agregar{margin-top:14px;background:var(--azul);color:#fff;border:0;border-radius:4px;font-family:inherit;font-size:14px;padding:10px 26px;cursor:pointer}
+  .acciones{text-align:center;margin-top:60px}
+  #enviar{background:var(--boton);color:#fff;border:.8px solid var(--boton);border-radius:4px;width:180px;height:48px;font-family:inherit;font-size:16px;font-weight:500;cursor:pointer}
+  #enviar:hover{filter:brightness(1.12)}
+  #enviar:disabled{opacity:.6;cursor:wait}
+  .msg{padding:12px 14px;border-radius:4px;margin:0 0 16px;font-size:15px}
+  .msg.error{background:#fde8e6;color:#9b1c13}
+  .msg.ok{background:#e6f3e7;color:#1e6b22}
+  .msg.info{background:#fff4d6;color:#6b4e00}
+  .invalido{border-color:var(--rojo)!important;box-shadow:0 0 0 2px rgba(220,38,38,.35)!important}
+  .oculto{display:none!important}
+  .cargando{text-align:center;padding:40px 0;opacity:.85}
+  .franja-prueba{position:sticky;top:0;z-index:5;background:#2b3770;color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px;margin:-40px -12px 20px}
+  @media (max-width:600px){ .franja-prueba{margin-top:-20px} }
+  @media (max-width:760px){ .portada{height:auto} }  /* en celular el banner se ve completo, sin recortes */
+  @media (max-width:600px){
+    body{padding-top:20px}
+    .form-all{margin-top:20px}
+    .linea{margin:18px 0 6px;padding:10px 6px}
+    select,input{width:100%}
+  }
+</style>
+</head>
+<body>
+<div id="franjaPrueba" class="franja-prueba oculto">MODO PRUEBA · lo que envíes aquí no cuenta como venta</div>
+<div class="contenedor">
+  <img class="portada" id="portada" alt="Andes Gourmet · Reporte impulsadores">
+
+  <div class="form-all">
+    <div id="aviso" class="msg oculto"></div>
+    <div id="cargando" class="cargando">Cargando…</div>
+
+    <form id="form" class="oculto" novalidate>
+      <div class="linea">
+        <label class="titulo" for="impulso">IMPULSO<span class="req">*</span></label>
+        <select id="impulso" required></select>
+      </div>
+      <div class="linea">
+        <label class="titulo" for="fecha">FECHA<span class="req">*</span></label>
+        <input type="date" id="fecha" required>
+      </div>
+      <div class="linea">
+        <label class="titulo" for="turno">TURNO<span class="req">*</span></label>
+        <select id="turno" required></select>
+      </div>
+      <div class="linea">
+        <label class="titulo" for="razon">RAZÓN SOCIAL<span class="req">*</span></label>
+        <select id="razon" required></select>
+      </div>
+      <div class="linea">
+        <label class="titulo" for="sede">SEDE<span class="req">*</span></label>
+        <select id="sede" required></select>
+      </div>
+      <div class="linea">
+        <label class="titulo">VENTA PRODUCTO<span class="req">*</span></label>
+        <div class="cab"><span>Producto</span><span>Cantidad</span><span></span></div>
+        <div id="filas"></div>
+        <button type="button" id="agregar">Add New</button>
+      </div>
+
+      <div class="acciones"><button type="submit" id="enviar">Enviar</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const PRUEBA = window.MODO_PRUEBA === true || window.MODO_PRUEBA === "true";
+  const COLA = PRUEBA ? "vi_cola_prueba" : "vi_cola_pendientes";      // envíos que no salieron por falta de señal
+  const RECUERDA = "vi_ultimos_valores";  // para no volver a elegir impulso/cliente/sede cada vez
+  const $ = id => document.getElementById(id);
+  if (PRUEBA) $("franjaPrueba").classList.remove("oculto");
+  let K = null;                           // catálogos que vienen de la hoja
+
+  // Imágenes incrustadas (Imagenes.html)
+  if (window.IMG){
+    document.documentElement.style.backgroundImage = `url(${IMG.fondo})`;
+    $("portada").src = IMG.banner;
+  }
+
+  // Habla con la hoja. Dentro de Google: google.script.run. Desde la página propia (window.API_URL): fetch sin sesiones de Google.
+  function servidor(fn, ...args){
+    if (!window.API_URL) {
+      return new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(mal)[fn](...args));
+    }
+    const pedido = fn === "getCatalogos"
+      ? fetch(`${window.API_URL}?accion=catalogos`, { credentials: "omit", cache: "no-store" })
+      : fetch(window.API_URL, { method: "POST", credentials: "omit",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },     // texto plano: evita el permiso previo (CORS) de Google
+          body: JSON.stringify({ accion: "guardar", registro: args[0] }) });
+    return pedido.then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error); return r.datos; });
+  }
+
+  // ---------- utilidades ----------
+  function llenar(sel, opciones, valor){
+    sel.innerHTML = '<option value="">Seleccione</option>' +
+      opciones.map(o => `<option>${escapar(o)}</option>`).join("");
+    if (valor && opciones.includes(valor)) sel.value = valor;
+    sel.classList.toggle("lleno", !!sel.value);
+  }
+  document.addEventListener("change", e => { if (e.target.tagName === "SELECT") e.target.classList.toggle("lleno", !!e.target.value); });
+  function escapar(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+  // ID de envío al estilo Jotform: 19 dígitos = hora del envío en milisegundos (13) + 6 al azar
+  function idEnvio(){
+    const azar = crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] % 1000000 : Math.floor(Math.random()*1e6);
+    return String(Date.now()) + String(azar).padStart(6, "0");
+  }
+  function aviso(texto, tipo){ const a=$("aviso"); a.textContent=texto; a.className="msg "+tipo; window.scrollTo({top:0,behavior:"smooth"}); }
+  function leer(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } }
+  function guardar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function textoError(e){ return String((e && e.message) || e).replace(/^Exception:\s*/, ""); }
+  // Error de red (sin señal) vs. error de validación que devuelve el servidor
+  function esErrorDeRed(e){ return !navigator.onLine || /network|red|failed to fetch|NetworkError|timeout/i.test(textoError(e)); }
+
+  // Sedes del cliente elegido + las que salen para todos ("*", como en Jotform)
+  function sedesDe(razon){
+    const s = K.sedes || {};
+    return [...new Set([...(s[razon] || []), ...(s["*"] || [])])];
+  }
+
+  // ---------- filas de producto ----------
+  function agregarFila(){
+    const f = document.createElement("div");
+    f.className = "fila";
+    f.innerHTML = `<select class="prod"></select>
+      <input class="cant" type="number" inputmode="numeric" min="1" step="1" placeholder="10">
+      <button type="button" class="quitar" title="Quitar fila">×</button>`;
+    llenar(f.querySelector(".prod"), K.productos || []);
+    f.querySelector(".quitar").onclick = () => { if ($("filas").children.length > 1) f.remove(); };
+    $("filas").appendChild(f);
+  }
+
+  // ---------- inicio ----------
+  async function iniciar(){
+    try {
+      K = await servidor("getCatalogos");
+    } catch(e){
+      $("cargando").textContent = "No se pudo cargar el formulario. Revisa tu conexión y recarga la página.";
+      return;
+    }
+    const ult = leer(RECUERDA, {});
+    llenar($("impulso"), K.impulsos, ult.impulso);
+    llenar($("turno"), K.turnos, ult.turno);
+    llenar($("razon"), K.razones_sociales, ult.razon_social);
+    llenar($("sede"), sedesDe($("razon").value), ult.sede);
+    $("razon").addEventListener("change", () => llenar($("sede"), sedesDe($("razon").value), $("sede").value));
+    $("fecha").value = K.hoy;
+    $("fecha").max = K.hoy;
+    agregarFila();
+    $("agregar").onclick = agregarFila;
+    $("cargando").classList.add("oculto");
+    $("form").classList.remove("oculto");
+    vaciarCola();
+  }
+
+  // ---------- validación ----------
+  function validar(){
+    let ok = true;
+    document.querySelectorAll(".invalido").forEach(e => e.classList.remove("invalido"));
+    ["impulso","fecha","turno","razon","sede"].forEach(id => { if (!$(id).value){ $(id).classList.add("invalido"); ok=false; } });
+    if ($("fecha").value && $("fecha").value > K.hoy){ $("fecha").classList.add("invalido"); ok=false; }
+    const productos = [];
+    const vistos = new Set();
+    let duplicado = false;
+    [...$("filas").children].forEach(f => {
+      const p = f.querySelector(".prod"), c = f.querySelector(".cant");
+      const n = Number(c.value);
+      if (!p.value && !c.value) return;                 // fila vacía: se ignora
+      if (!p.value){ p.classList.add("invalido"); ok=false; }
+      if (!Number.isInteger(n) || n <= 0){ c.classList.add("invalido"); ok=false; }
+      if (p.value && vistos.has(p.value)){ p.classList.add("invalido"); duplicado = true; ok=false; }
+      vistos.add(p.value);
+      productos.push({ producto: p.value, cantidad: n });
+    });
+    if (!productos.length){ document.querySelector(".prod").classList.add("invalido"); ok=false; }
+    if (!ok){ aviso(duplicado ? "Hay un producto repetido: súmalo en una sola fila." : "Completa los campos marcados en rojo.", "error"); return null; }
+    return productos;
+  }
+
+  // ---------- envíos pendientes (sin señal) ----------
+  let vaciando = false;
+  async function vaciarCola(){
+    if (vaciando) return;
+    const cola = leer(COLA, []);
+    if (!cola.length) return;
+    vaciando = true;
+    const quedan = [];
+    let enviados = 0;
+    for (const reg of cola){
+      try { await servidor("guardarReporte", reg); enviados++; }
+      catch(e){ if (esErrorDeRed(e)) quedan.push(reg); }   // si el servidor lo rechaza, no tiene sentido reintentar
+    }
+    guardar(COLA, quedan);
+    vaciando = false;
+    if (enviados) aviso(`Se enviaron ${enviados} reporte(s) que estaban pendientes.`, "ok");
+  }
+  window.addEventListener("online", vaciarCola);
+
+  // ---------- enviar ----------
+  $("form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const productos = validar();
+    if (!productos) return;
+
+    const registro = {
+      id: idEnvio(),
+      impulso: $("impulso").value,
+      fecha: $("fecha").value,          // AAAA-MM-DD
+      turno: $("turno").value,
+      razon_social: $("razon").value,
+      sede: $("sede").value,
+      productos: productos,
+      prueba: PRUEBA
+    };
+    guardar(RECUERDA, { impulso: registro.impulso, turno: registro.turno, razon_social: registro.razon_social, sede: registro.sede });
+
+    $("enviar").disabled = true; $("enviar").textContent = "Enviando…";
+    try {
+      const r = await servidor("guardarReporte", registro);
+      aviso(`✔ ${PRUEBA ? "PRUEBA guardada en la pestaña Pruebas" : "Reporte enviado. ¡Gracias!"} · ID de envío: ${r.id}`, "ok");
+      reiniciar();
+    } catch(e){
+      if (esErrorDeRed(e)){
+        const cola = leer(COLA, []); cola.push(registro); guardar(COLA, cola);
+        aviso(`Sin conexión: el reporte (ID ${registro.id}) quedó guardado en este celular y se enviará solo cuando vuelva la señal.`, "info");
+        reiniciar();
+      } else {
+        aviso(textoError(e), "error");   // p. ej. un producto que se desactivó: se corrige y se vuelve a enviar
+      }
+    } finally {
+      $("enviar").disabled = false; $("enviar").textContent = "Enviar";
+    }
+  };
+
+  function reiniciar(){ $("filas").innerHTML = ""; agregarFila(); }
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
