@@ -1,0 +1,16 @@
+{
+  "name": "Reporte impulsadores · Andes Gourmet",
+  "short_name": "Reporte AG",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#733000",
+  "theme_color": "#733000",
+  "icons": [
+    {
+      "src": "img/icono.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
