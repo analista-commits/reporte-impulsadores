@@ -41,8 +41,38 @@ window.IMG = { fondo: "img/fondo.jpg", banner: "img/banner.jpg" };</script>
   select.lleno{color:var(--cafe)}
   input::placeholder{color:var(--cafe70)}
   select:focus,input:focus{outline:none;box-shadow:0 0 0 3px rgba(115,48,0,.35)}
+  /* Buscador de producto */
+  .fila .prod{display:none}
+  .campo{position:relative;min-width:0}
+  .elegir{width:100%;min-height:40px;display:flex;align-items:center;gap:8px;text-align:left;background:#fff;color:var(--cafe);border:.8px solid var(--cafe70);border-radius:4px;padding:6px 10px;font:inherit;font-size:16px;line-height:1.25;cursor:pointer}
+  .elegir.vacio{color:var(--cafe70)}
+  .elegir .lupa{margin-left:auto;flex:none;opacity:.7}
+  .elegir:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(115,48,0,.35)}
+  .cod{flex:none;background:#f3e4dc;color:#6b1b00;border-radius:4px;padding:2px 7px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+  .panel{position:absolute;z-index:20;left:0;top:calc(100% + 4px);width:100%;background:#fff;color:#2b1208;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);overflow:hidden}
+  .panel .barra{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid #eadfd9}
+  .panel .barra input{width:100%;flex:1}
+  .panel .cerrar{display:none;background:none;border:0;color:var(--cafe);font:inherit;font-size:15px;padding:8px}
+  .panel .cuenta{font-size:13px;color:#7b645a;padding:8px 12px 2px}
+  .panel ul{list-style:none;margin:0;padding:4px 0;max-height:290px;overflow:auto}
+  .panel li{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer;font-size:15px;line-height:1.3}
+  .panel li .cod{min-width:56px;text-align:center}
+  .panel li.act,.panel li:hover{background:#fbeee7}
+  .panel mark{background:#ffd9a8;color:inherit;border-radius:2px}
+  .panel .nada{padding:18px 14px;color:#7b645a;font-size:15px}
+  @media (max-width:600px){
+    .elegir:not(.vacio){flex-direction:column;align-items:flex-start;gap:4px}
+    .elegir:not(.vacio) .lupa{display:none}
+    .panel{position:fixed;inset:0;width:auto;border-radius:0;display:flex;flex-direction:column}
+    .panel .barra{padding:12px}
+    .panel .barra input{height:46px}
+    .panel .cerrar{display:block}
+    .panel ul{max-height:none;flex:1}
+    .panel li{padding:14px 12px;font-size:16px;border-bottom:1px solid #f3ebe6}
+  }
+  .prod.invalido + .elegir{border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.35)}
   /* Tabla de productos (igual a la lista configurable de Jotform) */
-  .cab,.fila{display:grid;grid-template-columns:1fr 1fr 28px;gap:10px}
+  .cab,.fila{display:grid;grid-template-columns:minmax(0,1fr) 110px 28px;gap:10px}
   .cab{font-size:16px;color:var(--sub);margin-bottom:8px}
   .fila{margin-bottom:10px;align-items:center}
   .fila select,.fila input{width:100%;color:var(--cafe)}
@@ -64,6 +94,7 @@ window.IMG = { fondo: "img/fondo.jpg", banner: "img/banner.jpg" };</script>
   @media (max-width:600px){ .franja-prueba{margin-top:-20px} }
   @media (max-width:760px){ .portada{height:auto} }  /* en celular el banner se ve completo, sin recortes */
   @media (max-width:600px){
+    .cab,.fila{grid-template-columns:minmax(0,1fr) 76px 28px}
     body{padding-top:20px}
     .form-all{margin-top:20px}
     .linea{margin:18px 0 6px;padding:10px 6px}
@@ -168,14 +199,62 @@ window.IMG = { fondo: "img/fondo.jpg", banner: "img/banner.jpg" };</script>
     return [...new Set([...(s[razon] || []), ...(s["*"] || [])])];
   }
 
+  // ---------- buscador de producto ----------
+  // El <select> oculto sigue guardando el producto elegido (por nombre); el botón y la lista solo ayudan a elegirlo.
+  const limpio = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function marcar(t, pal){
+    let n = limpio(t), r = [];
+    pal.forEach(p => { const i = n.indexOf(p); if (p && i >= 0) r.push([i, i + p.length]); });
+    if (n.length !== t.length || !r.length) return escapar(t);
+    r.sort((a, b) => a[0] - b[0]);
+    let s = "", k = 0;
+    r.forEach(([a, b]) => { if (a < k) return; s += escapar(t.slice(k, a)) + "<mark>" + escapar(t.slice(a, b)) + "</mark>"; k = b; });
+    return s + escapar(t.slice(k));
+  }
+  function buscador(f){
+    const sel = f.querySelector(".prod"), btn = f.querySelector(".elegir"), campo = f.querySelector(".campo");
+    const pintar = () => {
+      const p = sel.value, cod = p && (K.codigos || {})[p];
+      btn.className = "elegir" + (p ? "" : " vacio");
+      btn.innerHTML = (p ? (cod ? `<span class="cod">${escapar(cod)}</span>` : "") + `<span>${escapar(p)}</span>` : "<span>Buscar nombre o código</span>") + '<span class="lupa">🔍</span>';
+    };
+    btn.onclick = () => {
+      document.querySelectorAll(".panel").forEach(x => x.remove());
+      const pan = document.createElement("div"); pan.className = "panel";
+      pan.innerHTML = '<div class="barra"><input type="search" placeholder="Nombre o código Odoo" autocomplete="off"><button type="button" class="cerrar">Cerrar</button></div><div class="cuenta"></div><ul></ul>';
+      campo.appendChild(pan);
+      const q = pan.querySelector("input"), ul = pan.querySelector("ul"); let act = 0, lista = [];
+      const cerrar = () => { pan.remove(); document.removeEventListener("mousedown", fuera); };
+      const fuera = e => { if (!pan.contains(e.target)) cerrar(); };
+      const poner = p => { sel.value = p; sel.dispatchEvent(new Event("change", { bubbles: true })); pintar(); cerrar(); f.querySelector(".cant").focus(); };
+      const ver = () => {
+        const pal = limpio(q.value).split(/\s+/).filter(Boolean);
+        lista = (K.productos || []).filter(p => { const t = limpio(p) + " " + ((K.codigos || {})[p] || ""); return pal.every(w => t.includes(w)); });
+        pan.querySelector(".cuenta").textContent = lista.length + (lista.length === 1 ? " producto" : " productos");
+        ul.innerHTML = lista.length ? lista.map((p, i) => `<li class="${i === act ? "act" : ""}"><span class="cod">${marcar((K.codigos || {})[p] || "—", pal)}</span><span>${marcar(p, pal)}</span></li>`).join("") : '<div class="nada">No se encontró. Prueba con otra palabra o con el código.</div>';
+        [...ul.querySelectorAll("li")].forEach((li, i) => li.onclick = () => poner(lista[i]));
+      };
+      q.oninput = () => { act = 0; ver(); ul.scrollTop = 0; };
+      q.onkeydown = e => {
+        if (e.key === "Escape") return cerrar();
+        if (e.key === "Enter") { e.preventDefault(); if (lista[act]) poner(lista[act]); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); act = Math.max(0, Math.min(lista.length - 1, act + (e.key === "ArrowDown" ? 1 : -1))); [...ul.children].forEach((x, i) => x.classList.toggle("act", i === act)); ul.children[act] && ul.children[act].scrollIntoView({ block: "nearest" }); }
+      };
+      pan.querySelector(".cerrar").onclick = cerrar; document.addEventListener("mousedown", fuera);
+      ver(); q.focus();
+    };
+    pintar();
+  }
+
   // ---------- filas de producto ----------
   function agregarFila(){
     const f = document.createElement("div");
     f.className = "fila";
-    f.innerHTML = `<select class="prod"></select>
+    f.innerHTML = `<div class="campo"><select class="prod" tabindex="-1"></select><button type="button" class="elegir vacio"></button></div>
       <input class="cant" type="number" inputmode="numeric" min="1" step="1" placeholder="10">
       <button type="button" class="quitar" title="Quitar fila">×</button>`;
     llenar(f.querySelector(".prod"), K.productos || []);
+    buscador(f);
     f.querySelector(".quitar").onclick = () => { if ($("filas").children.length > 1) f.remove(); };
     $("filas").appendChild(f);
   }
