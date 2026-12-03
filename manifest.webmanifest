@@ -3,14 +3,32 @@
   "short_name": "Reporte AG",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#733000",
+  "background_color": "#7A48EA",
   "theme_color": "#733000",
   "icons": [
     {
-      "src": "img/icono.png",
-      "sizes": "256x256",
+      "src": "img/icono-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "img/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icono-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
